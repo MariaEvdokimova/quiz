@@ -9,6 +9,8 @@ import { BlogsTestManager } from "./blogs-test-manager";
 import { PostsTestManager } from "./posts-test-manager";
 import { DataSource } from "typeorm";
 import { getDataSourceToken } from "@nestjs/typeorm";
+import { QuestionsTestManager } from "./questions-test-manager";
+import { GamesTestManager } from "./games-test-manager";
 
 export const initSettings = async (
   //передаем callback, который получает ModuleBuilder, если хотим изменить настройку тестового модуля
@@ -35,6 +37,8 @@ export const initSettings = async (
   const userTestManger = new UsersTestManager(app);
   const blogsTestManager = new BlogsTestManager(app);
   const postsTestManager = new PostsTestManager(app);
+  const questionsTestManager = new QuestionsTestManager(app);
+  const gamesTestManager = new GamesTestManager(app);
 
   await deleteAllData(app);
 
@@ -45,5 +49,7 @@ export const initSettings = async (
     userTestManger,
     blogsTestManager,
     postsTestManager,
+    questionsTestManager,
+    gamesTestManager,
   };
 };

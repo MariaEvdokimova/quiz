@@ -24,7 +24,12 @@ export class TestingController {
       'posts', 
       'comments', 
       'commentLikes',
-      'postLikes'
+      'postLikes',
+      'gameQuestions',
+      'questions',
+      'answers',
+      'players',
+      'games'
     ]; 
 
     for (const table of tables) {

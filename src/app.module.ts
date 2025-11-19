@@ -13,6 +13,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TestingModule } from './modules/testing/testing.modules';
 import { ConfigService } from '@nestjs/config';
 import { type DatabaseConfig } from './core/db/db.config';
+import { QuizModule } from './modules/quiz/quiz.module';
 
 @Module({
   imports: [    
@@ -49,6 +50,7 @@ import { type DatabaseConfig } from './core/db/db.config';
     BloggersPlatformModule,
     CoreModule,
     NotificationsModule,
+    QuizModule,
   ],
   controllers: [],
   providers: [
