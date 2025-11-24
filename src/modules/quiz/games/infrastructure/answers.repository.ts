@@ -33,6 +33,7 @@ export class AnswersRepository {
       .createQueryBuilder('a')
       .select([
         'a."playerId" AS "playerId"',
+        'p."userId" AS "userId"',
         'COUNT(a."id") AS "cntAnswers"',
         `COUNT(*) FILTER (WHERE a."status" = :correct) AS "cntCorrectAnswers"`,
         'MAX(a."createdAt") AS "lastCreatedAt"',
@@ -40,17 +41,15 @@ export class AnswersRepository {
       .innerJoin('a.player', 'p')
       .where('p."gameId" = :gameId', { gameId })
       .setParameter('correct', AnswerStatus.Correct)
-      .groupBy('a."playerId"')
+      .groupBy('a."playerId", p."userId"')
       .orderBy('"lastCreatedAt"', 'ASC')
-      .getRawMany< PlayerAnswersInfoView >();
+      .getRawMany();
 
-    const answersInfo = result.map(v => ({
+    return result.map(v => ({
         ...v,
+        userId: Number(v.userId),
         cntAnswers: Number(v.cntAnswers),
         cntCorrectAnswers: Number(v.cntCorrectAnswers),
       }));
-
-
-    return answersInfo;
   }
 }

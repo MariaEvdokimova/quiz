@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Query, UseGuards } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { ApiBearerAuth, ApiParam } from "@nestjs/swagger";
 import { SkipThrottle } from "@nestjs/throttler";
@@ -15,11 +15,16 @@ import { CreateAnswerCommand } from "../application/usecases/create-answer.useca
 import { PlayerQueryRepository } from "../infrastructure/query/players.query-reposiory";
 import { AnswersQueryRepository } from "../infrastructure/query/answers.query-repository";
 import { GamesQueryRepository } from "../infrastructure/query/games.query-repository";
+import { PaginatedViewDto } from "@src/core/dto/base.paginated.view-dto";
+import { GetMyGamesQueryParams } from "./input-dto/get-my-games-query-params.input-dto";
+import { StatisticViewDto } from "./view-dto/my-statistic.view-dto";
+import { GetMyGamesQuery } from "../application/queries/get-my-games.query";
+import { GetMyStatisticQuery } from "../application/queries/get-my-statistic.query";
 
 @SkipThrottle()
 @ApiBearerAuth('JwtAuth')
 @UseGuards(JwtAuthGuard)
-@Controller('pair-game-quiz/pairs')
+@Controller('pair-game-quiz')
 export class GameController {
   constructor(
     private playerQueryRepository: PlayerQueryRepository,
@@ -29,7 +34,22 @@ export class GameController {
     private readonly queryBus: QueryBus,
   ) {}
  
-  @Get('my-current')
+  @Get('pairs/my')
+  async getMy( 
+    @Query() query: GetMyGamesQueryParams,
+    @ExtractUserFromRequest() user: UserContextDto 
+  ): Promise<PaginatedViewDto<GameViewDto[]>> {
+    return this.queryBus.execute(new GetMyGamesQuery( query, Number(user.id) ));
+  }
+
+  @Get('users/my-statistic')
+  async getMyStatistic( 
+    @ExtractUserFromRequest() user: UserContextDto 
+  ): Promise<StatisticViewDto> {
+    return this.queryBus.execute(new GetMyStatisticQuery( Number(user.id) ));
+  }
+
+  @Get('pairs/my-current')
   async getMyCurrent( 
     @ExtractUserFromRequest() user: UserContextDto 
   ): Promise<GameViewDto> {
@@ -37,7 +57,7 @@ export class GameController {
   }
 
   @ApiParam({ name: 'id' }) 
-  @Get(':id')
+  @Get('pairs/:id')
   async getGameById( 
     @Param('id', ParseIntPipe) id: number,
     @ExtractUserFromRequest() user: UserContextDto
@@ -47,7 +67,7 @@ export class GameController {
     return this.queryBus.execute(new GetGameByIdQuery( game ));
   }
 
-  @Post('connection')
+  @Post('pairs/connection')
   @HttpCode(HttpStatus.OK)
   async createConnection( 
     @ExtractUserFromRequest() user: UserContextDto 
@@ -56,7 +76,7 @@ export class GameController {
     return this.queryBus.execute(new GetGameByIdQuery( game ));
   }
 
-  @Post('my-current/answers')
+  @Post('pairs/my-current/answers')
   @HttpCode(HttpStatus.OK)
   async createAnswer (
     @Body() body: CreateAnswerInputDto,

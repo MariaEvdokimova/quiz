@@ -28,6 +28,15 @@ import { AnswersRepository } from './games/infrastructure/answers.repository';
 import { PlayersRepository } from './games/infrastructure/players.repository';
 import { GameQuestionsRepository } from './games/infrastructure/game-questions.repository';
 import { GamesQueryRepository } from './games/infrastructure/query/games.query-repository';
+import { GetMyGamesQueryHandler } from './games/application/queries/get-my-games.query';
+import { GetMyStatisticQueryHandler } from './games/application/queries/get-my-statistic.query';
+import { FinishGameService } from './games/application/services/finish-game.service';
+import { GameQuestionService } from './games/application/services/game-question.service';
+import { PlayerValidationService } from './games/application/services/player-validation.service';
+import { GameConnectionService } from './games/application/services/game-connection.service';
+import { Statistic } from './games/domain/entities/statistic.entity';
+import { StatisticQueryRepository } from './games/infrastructure/query/statistics.query-reposiory';
+import { StatisticsRepository } from './games/infrastructure/statistics.reposiory';
 
 const commandHandlers = [
   CreateQuestionUseCase,
@@ -42,11 +51,13 @@ const queryHandlers = [
   GetQuestionsQueryHandler,
   GetMyCurrentGameQueryHandler,
   GetGameByIdQueryHandler,
+  GetMyGamesQueryHandler,
+  GetMyStatisticQueryHandler,
 ];
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ Question, Player, Game, Answer, GameQuestion, User ]),
+    TypeOrmModule.forFeature([ Question, Player, Game, Answer, GameQuestion, User, Statistic ]),
     CqrsModule,
     UserAccountsModule,
   ],
@@ -66,6 +77,12 @@ const queryHandlers = [
     AnswersRepository,
     PlayerQueryRepository,
     AnswersQueryRepository,
+    GameConnectionService,
+    PlayerValidationService,
+    GameQuestionService,
+    FinishGameService,
+    StatisticsRepository,
+    StatisticQueryRepository,
   ],
 })
 export class QuizModule {}
