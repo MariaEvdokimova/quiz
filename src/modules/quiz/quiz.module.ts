@@ -37,6 +37,7 @@ import { GameConnectionService } from './games/application/services/game-connect
 import { Statistic } from './games/domain/entities/statistic.entity';
 import { StatisticQueryRepository } from './games/infrastructure/query/statistics.query-reposiory';
 import { StatisticsRepository } from './games/infrastructure/statistics.reposiory';
+import { GetTopGamesQueryHandler } from './games/application/queries/get-top-games.query';
 
 const commandHandlers = [
   CreateQuestionUseCase,
@@ -53,6 +54,7 @@ const queryHandlers = [
   GetGameByIdQueryHandler,
   GetMyGamesQueryHandler,
   GetMyStatisticQueryHandler,
+  GetTopGamesQueryHandler,
 ];
 
 @Module({
