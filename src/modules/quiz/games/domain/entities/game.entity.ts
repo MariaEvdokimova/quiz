@@ -16,6 +16,9 @@ export class Game extends BaseEntity {
 
   @Column({ type: 'timestamptz', nullable: true })
   public startGameDate: Date | null; 
+
+  @Column({ type: 'timestamptz', nullable: true })
+  public finishGameDate: Date | null; 
   
   @OneToMany( () => Player, player => player.game )
   players: Player[];

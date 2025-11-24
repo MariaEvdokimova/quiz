@@ -27,7 +27,7 @@ export class PlayersRepository {
   }
 
   async addScore( id: number ) {
-  await this.repo.increment({ id }, 'score', 1);
+    await this.repo.increment({ id }, 'score', 1);
   }
 
   async checkUserConnectioned( userId: number ): Promise<boolean> {
@@ -76,4 +76,33 @@ export class PlayersRepository {
       .orderBy('p."createdAt"', 'ASC')
       .getRawMany()
   }
+
+  async getAllByGameIds( gameIds: number[] ): Promise<({ gameId: number } & PlayerViewDto)[]> {
+    return this.repo
+      .createQueryBuilder('p')
+      .leftJoin('p.user', 'u')
+      .leftJoin('p.answers', 'a')
+      .select([
+        'p."gameId" AS "gameId"',
+        'u.id AS id', 
+        'u.login AS login',
+        'p.score AS score',
+        `COALESCE( 
+          JSONB_AGG(
+            JSON_BUILD_OBJECT(
+              'questionId', a."questionId", 
+              'answerStatus', a."status", 
+              'addedAt', a."createdAt"
+            )
+            ORDER BY a."createdAt" ASC
+          ) FILTER (WHERE a.id IS NOT NULL), 
+          '[]'
+        ) AS answers`
+      ])
+      .where('p."gameId" IN (:...gameIds)', { gameIds })
+      .groupBy('p.id, u.id, p."gameId"')
+      .orderBy('p."createdAt"', 'ASC')
+      .getRawMany()
+  }
+
 }

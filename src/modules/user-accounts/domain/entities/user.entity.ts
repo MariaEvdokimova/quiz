@@ -6,6 +6,7 @@ import { PostLike } from '../../../../modules/bloggers-platform/posts/domain/ent
 import { Comment } from '../../../../modules/bloggers-platform/comments/domain/entities/comment.entity';
 import { CommentLike } from '../../../../modules/bloggers-platform/comments/domain/entities/comment-like.entity';
 import { Player } from '../../../quiz/games/domain/entities/player.entity';
+import { Statistic } from '../../../quiz/games/domain/entities/statistic.entity';
 
 export const loginConstraints = {
   minLength: 3,
@@ -52,4 +53,7 @@ export class User extends BaseEntity {
 
   @OneToMany( () => Player, player => player.user )
   player: Player[];
+
+  @OneToOne( () => Statistic, statistic => statistic.user )
+  statistic: Statistic;
 }

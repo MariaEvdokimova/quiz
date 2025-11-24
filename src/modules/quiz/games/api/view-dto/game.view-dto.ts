@@ -42,7 +42,7 @@ export class GameViewDto {
     game.status = gameDto.status;
     game.pairCreatedDate = gameDto?.createdAt;
     game.startGameDate = gameDto?.startGameDate ? gameDto.startGameDate : null;
-    game.finishGameDate = gameDto?.status === GameStatus.Finished ? gameDto.updatedAt : null;
+    game.finishGameDate = gameDto?.finishGameDate;
 
     return game;
   }

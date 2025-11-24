@@ -29,7 +29,8 @@ export class TestingController {
       'questions',
       'answers',
       'players',
-      'games'
+      'games',
+      'statistics'
     ]; 
 
     for (const table of tables) {
