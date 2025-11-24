@@ -20,10 +20,11 @@ import { GetMyGamesQueryParams } from "./input-dto/get-my-games-query-params.inp
 import { StatisticViewDto } from "./view-dto/my-statistic.view-dto";
 import { GetMyGamesQuery } from "../application/queries/get-my-games.query";
 import { GetMyStatisticQuery } from "../application/queries/get-my-statistic.query";
+import { TopGamePlayerViewDto } from "./view-dto/top-game-player.view-dto";
+import { GetTopGamesQuery } from "../application/queries/get-top-games.query";
+import { GetTopGamesQueryParams } from "./input-dto/get-top-games-query-params.input-dto";
 
 @SkipThrottle()
-@ApiBearerAuth('JwtAuth')
-@UseGuards(JwtAuthGuard)
 @Controller('pair-game-quiz')
 export class GameController {
   constructor(
@@ -34,6 +35,15 @@ export class GameController {
     private readonly queryBus: QueryBus,
   ) {}
  
+  @Get('users/top')
+  async getTop( 
+    @Query() query: GetTopGamesQueryParams
+  ): Promise<PaginatedViewDto<TopGamePlayerViewDto[]>> {
+    return this.queryBus.execute(new GetTopGamesQuery( query ));
+  }
+
+  @ApiBearerAuth('JwtAuth')
+  @UseGuards(JwtAuthGuard)
   @Get('pairs/my')
   async getMy( 
     @Query() query: GetMyGamesQueryParams,
@@ -42,6 +52,8 @@ export class GameController {
     return this.queryBus.execute(new GetMyGamesQuery( query, Number(user.id) ));
   }
 
+  @ApiBearerAuth('JwtAuth')
+  @UseGuards(JwtAuthGuard)
   @Get('users/my-statistic')
   async getMyStatistic( 
     @ExtractUserFromRequest() user: UserContextDto 
@@ -49,6 +61,8 @@ export class GameController {
     return this.queryBus.execute(new GetMyStatisticQuery( Number(user.id) ));
   }
 
+  @ApiBearerAuth('JwtAuth')
+  @UseGuards(JwtAuthGuard)
   @Get('pairs/my-current')
   async getMyCurrent( 
     @ExtractUserFromRequest() user: UserContextDto 
@@ -56,6 +70,8 @@ export class GameController {
     return this.queryBus.execute(new GetMyCurrentGameQuery( Number(user.id) ));
   }
 
+  @ApiBearerAuth('JwtAuth')
+  @UseGuards(JwtAuthGuard)
   @ApiParam({ name: 'id' }) 
   @Get('pairs/:id')
   async getGameById( 
@@ -67,6 +83,8 @@ export class GameController {
     return this.queryBus.execute(new GetGameByIdQuery( game ));
   }
 
+  @ApiBearerAuth('JwtAuth')
+  @UseGuards(JwtAuthGuard)
   @Post('pairs/connection')
   @HttpCode(HttpStatus.OK)
   async createConnection( 
@@ -76,6 +94,8 @@ export class GameController {
     return this.queryBus.execute(new GetGameByIdQuery( game ));
   }
 
+  @ApiBearerAuth('JwtAuth')
+  @UseGuards(JwtAuthGuard)
   @Post('pairs/my-current/answers')
   @HttpCode(HttpStatus.OK)
   async createAnswer (
