@@ -44,6 +44,16 @@ export class GamesRepository {
     })
   }
 
+  async findActiveGameIds(): Promise<number[]>{
+    const result = await this.repo
+      .createQueryBuilder('g')
+      .select('g.id','id')
+      .where( 'status = :status', { status: GameStatus.Active })
+      .getRawMany()
+
+    return result.map( r => r.id )
+  }
+
   async getById(id: number): Promise<Game | null> {
     return this.repo.findOneBy({id});
   }

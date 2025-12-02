@@ -14,6 +14,7 @@ import { TestingModule } from './modules/testing/testing.modules';
 import { ConfigService } from '@nestjs/config';
 import { type DatabaseConfig } from './core/db/db.config';
 import { QuizModule } from './modules/quiz/quiz.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [    
@@ -44,6 +45,8 @@ import { QuizModule } from './modules/quiz/quiz.module';
         },
       ],
     }),
+
+    ScheduleModule.forRoot(),
     
     UserAccountsModule,
     TestingModule,

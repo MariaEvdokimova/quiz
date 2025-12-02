@@ -20,11 +20,16 @@ export class AnswersRepository {
    private get repo() {
      return this.manager ? this.manager.getRepository(Answer) : this.answer;
    }
+   
    async save(dto: Answer): Promise<Answer> {
      return await this.repo.save( dto );
    }
 
-  async countAnswersByPlayerId( playerId: number ): Promise<number> {
+  async saveMany(dto: Answer[]): Promise<Answer[]> {
+     return await this.repo.save( dto );
+   }
+   
+   async countAnswersByPlayerId( playerId: number ): Promise<number> {
     return this.repo.count({ where: { playerId }});
   }  
   
@@ -34,6 +39,7 @@ export class AnswersRepository {
       .select([
         'a."playerId" AS "playerId"',
         'p."userId" AS "userId"',
+        'p."gameId" AS "gameId"',
         'COUNT(a."id") AS "cntAnswers"',
         `COUNT(*) FILTER (WHERE a."status" = :correct) AS "cntCorrectAnswers"`,
         'MAX(a."createdAt") AS "lastCreatedAt"',
@@ -41,13 +47,14 @@ export class AnswersRepository {
       .innerJoin('a.player', 'p')
       .where('p."gameId" = :gameId', { gameId })
       .setParameter('correct', AnswerStatus.Correct)
-      .groupBy('a."playerId", p."userId"')
+      .groupBy('a."playerId", p."userId", p."gameId"')
       .orderBy('"lastCreatedAt"', 'ASC')
       .getRawMany();
 
     return result.map(v => ({
         ...v,
         userId: Number(v.userId),
+        gameId: Number(v.gameId),
         cntAnswers: Number(v.cntAnswers),
         cntCorrectAnswers: Number(v.cntCorrectAnswers),
       }));

@@ -1,8 +1,6 @@
 import { CommandHandler, ICommandHandler } from "@nestjs/cqrs";
 import { CreateAnswerInputDto } from "../../api/input-dto/answer.input-dto";
 import { PlayersRepository } from "../../infrastructure/players.repository";
-import { DomainException } from "@src/core/exceptions/domain-exceptions";
-import { DomainExceptionCode } from "@src/core/exceptions/domain-exception-codes";
 import { AnswersRepository } from "../../infrastructure/answers.repository";
 import { QuestionsRepository } from "@src/modules/quiz/questions/infrastructure/questions.repository";
 import { Answer, AnswerStatus } from "../../domain/entities/answer.entity";
@@ -52,7 +50,7 @@ export class CreateAnswerUseCase
       const answersInfoAllPlayers = await this.answersRepository.getAnswersInfoAllPlayers( player.gameId );
       const allFinished = ( answersInfoAllPlayers.length >= 2 ) && answersInfoAllPlayers.every( p => p.cntAnswers === 5);
 
-      if ( allFinished ) await this.finishGameService.finishGame({ playersInfo: answersInfoAllPlayers, gameId: player.gameId });
+      if ( allFinished ) await this.finishGameService.finishGame({ playersInfo: answersInfoAllPlayers, gameId: player.gameId })
     }
 
     return answerCreated.id;

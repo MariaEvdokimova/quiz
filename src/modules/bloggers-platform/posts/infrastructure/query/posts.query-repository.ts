@@ -429,7 +429,7 @@ export class PostsQueryRepository {
   //       resultQuery.setParameter( 'userId', userId )
   //     }
 
-  //   const [result, totalCount] = await Promise.all([
+  //   const [result, totalCount] = await ([
   //     resultQuery.getRawMany(),
   //     postsQueryBuilder.getCount()
   //   ]);
