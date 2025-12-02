@@ -38,6 +38,7 @@ import { Statistic } from './games/domain/entities/statistic.entity';
 import { StatisticQueryRepository } from './games/infrastructure/query/statistics.query-reposiory';
 import { StatisticsRepository } from './games/infrastructure/statistics.reposiory';
 import { GetTopGamesQueryHandler } from './games/application/queries/get-top-games.query';
+import { TasksService } from './games/tasks/tasks.service';
 
 const commandHandlers = [
   CreateQuestionUseCase,
@@ -85,6 +86,7 @@ const queryHandlers = [
     FinishGameService,
     StatisticsRepository,
     StatisticQueryRepository,
+    TasksService,
   ],
 })
 export class QuizModule {}

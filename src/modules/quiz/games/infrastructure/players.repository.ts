@@ -4,6 +4,8 @@ import { EntityManager, Repository } from "typeorm";
 import { GameStatus } from "../domain/entities/game.entity";
 import { Player } from "../domain/entities/player.entity";
 import { PlayerViewDto } from "../dto/player-view.dto";
+import { PlayerAnswersInfoView } from "../dto/player-answers-info.dto";
+import { AnswerStatus } from "../domain/entities/answer.entity";
 
 @Injectable()
 export class PlayersRepository {
@@ -103,6 +105,35 @@ export class PlayersRepository {
       .groupBy('p.id, u.id, p."gameId"')
       .orderBy('p."createdAt"', 'ASC')
       .getRawMany()
+  }
+
+    async getPlayersAnsweredQuestions( gameIds: number[] ): Promise<PlayerAnswersInfoView[]> {
+    const res = await this.repo
+      .createQueryBuilder('p')
+      .leftJoin('p.answers', 'a')
+      .select([
+        'p."id" AS "playerId"',
+        'p."userId" AS "userId"',
+        'p."gameId" AS "gameId"',
+        'COUNT(a."id") AS "cntAnswers"',
+        `COUNT(*) FILTER (WHERE a."status" = :correct) AS "cntCorrectAnswers"`,
+        'MAX(a."createdAt") AS "lastCreatedAt"',
+        `CASE WHEN EXTRACT(EPOCH FROM (NOW() - MAX(a."createdAt"))) > 10 THEN true ELSE false END AS "isMoreThan10Sec"`,
+      ])
+      .where('p."gameId" IN (:...gameIds)', { gameIds })
+      .setParameter('correct', AnswerStatus.Correct)
+      .groupBy('p.id, p."userId", p."gameId"')
+      .orderBy('"lastCreatedAt"', 'ASC')
+      .getRawMany()
+    
+    return res.map(v => ({
+        ...v,
+        userId: Number(v.userId),
+        gameId: Number(v.gameId),
+        cntAnswers: Number(v.cntAnswers),
+        cntCorrectAnswers: Number(v.cntCorrectAnswers),
+        isMoreThan10Sec: v.isMoreThan10Sec === true
+      }));
   }
 
 }
